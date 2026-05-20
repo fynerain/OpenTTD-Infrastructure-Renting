@@ -2211,6 +2211,7 @@ STR_CONFIG_SETTING_INTERFACE_CONSTRUCTION                       :Construction
 STR_CONFIG_SETTING_ADVISORS                                     :News / Advisors
 STR_CONFIG_SETTING_COMPANY                                      :Company
 STR_CONFIG_SETTING_ACCOUNTING                                   :Accounting
+STR_CONFIG_SETTING_INFRASTRUCTURE_SHARING_PAGE                  :Infrastructure Sharing
 STR_CONFIG_SETTING_VEHICLES                                     :Vehicles
 STR_CONFIG_SETTING_VEHICLES_PHYSICS                             :Physics
 STR_CONFIG_SETTING_VEHICLES_ROUTING                             :Routing
