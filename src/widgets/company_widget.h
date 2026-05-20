@@ -40,6 +40,8 @@ enum CompanyWidgets : WidgetID {
 	WID_C_RELOCATE_HQ,                ///< Button to relocate the HQ.
 
 	WID_C_VIEW_INFRASTRUCTURE,        ///< Panel about infrastructure.
+	WID_C_SELECT_INFRASTRUCTURE_SHARING, ///< Selection widget for the infrastructure sharing button.
+	WID_C_INFRASTRUCTURE_SHARING,     ///< Button to open infrastructure sharing settings.
 
 	WID_C_SELECT_GIVE_MONEY,          ///< Selection widget for the give money button.
 	WID_C_GIVE_MONEY,                 ///< Button to give money.
@@ -124,6 +126,16 @@ enum CompanyInfrastructureWidgets : WidgetID {
 	WID_CI_CAPTION, ///< Caption of window.
 	WID_CI_LIST, ///< Infrastructure list.
 	WID_CI_SCROLLBAR, ///< Infrastructure list scrollbar.
+};
+
+/** Widgets of the #InfrastructureSharingWindow class. */
+enum InfrastructureSharingWidgets : WidgetID {
+	WID_IS_CAPTION,      ///< Caption of the window.
+	WID_IS_MATRIX,       ///< Matrix of companies with checkboxes.
+	WID_IS_SCROLLBAR,    ///< Scrollbar for the matrix.
+	WID_IS_ALLOW_ALL,    ///< Button to allow all companies.
+	WID_IS_DENY_ALL,     ///< Button to deny all companies.
+	WID_IS_RENT_EARNED,  ///< Label showing rent earned this month.
 };
 
 /** Widgets of the #BuyCompanyWindow class. */

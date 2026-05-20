@@ -35,6 +35,7 @@
 #include "industry.h"
 #include "industry_map.h"
 #include "ship_cmd.h"
+#include "water.h"
 
 #include "table/strings.h"
 
@@ -788,6 +789,9 @@ static void ShipController(Ship *v)
 				if (!vets.Test(VehicleEnterTileState::EnteredWormhole)) {
 					v->tile = gp.new_tile;
 					v->state = TrackToTrackBits(track);
+
+					/* Accumulate infrastructure rent if traversing a foreign canal tile. */
+					AccumulateInfrastructureRent(v->owner, gp.new_tile, CanalMaintenanceCost(1));
 
 					/* Update ship cache when the water class changes. Aqueducts are always canals. */
 					if (GetEffectiveWaterClass(gp.old_tile) != GetEffectiveWaterClass(gp.new_tile)) v->UpdateCache();

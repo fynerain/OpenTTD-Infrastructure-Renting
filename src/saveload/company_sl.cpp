@@ -540,6 +540,9 @@ static const SaveLoad _company_desc[] = {
 
 	SLE_CONDVAR(CompanyProperties, is_ai,                 SLE_BOOL,                    SLV_2, SL_MAX_VERSION),
 
+	SLE_CONDVAR(CompanyProperties, infrastructure_sharing,    SLE_UINT16,            SLV_INFRASTRUCTURE_SHARING, SL_MAX_VERSION),
+	SLE_CONDARR(CompanyProperties, infrastructure_rent_owed,  SLE_INT64, MAX_COMPANIES, SLV_INFRASTRUCTURE_SHARING, SL_MAX_VERSION),
+
 	SLE_CONDVAR(CompanyProperties, terraform_limit,       SLE_UINT32,                SLV_156, SL_MAX_VERSION),
 	SLE_CONDVAR(CompanyProperties, clear_limit,           SLE_UINT32,                SLV_156, SL_MAX_VERSION),
 	SLE_CONDVAR(CompanyProperties, tree_limit,            SLE_UINT32,                SLV_175, SL_MAX_VERSION),

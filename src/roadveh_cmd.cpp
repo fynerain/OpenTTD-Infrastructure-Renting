@@ -36,6 +36,7 @@
 #include "framerate_type.h"
 #include "roadveh_cmd.h"
 #include "road_cmd.h"
+#include "road_func.h"
 #include "newgrf_roadstop.h"
 
 #include "table/strings.h"
@@ -1344,6 +1345,13 @@ again:
 			v->state = (uint8_t)dir;
 			v->frame = start_frame;
 			RoadTramType rtt = GetRoadTramType(v->roadtype);
+
+			/* Accumulate infrastructure rent if traversing foreign road tile (front engine only). */
+			if (v->IsFrontEngine()) {
+				RoadType rt = GetRoadType(tile, rtt);
+				if (rt != INVALID_ROADTYPE) AccumulateInfrastructureRent(v->owner, tile, RoadMaintenanceCost(rt, 1, 1));
+			}
+
 			if (GetRoadType(old_tile, rtt) != GetRoadType(tile, rtt)) {
 				if (v->IsFrontEngine()) {
 					RoadVehUpdateCache(v);

@@ -27,6 +27,10 @@
 #include "strings_func.h"
 #include "sound_func.h"
 #include "rail.h"
+#include "road_func.h"
+#include "water.h"
+#include "tile_map.h"
+#include "map_func.h"
 #include "core/pool_func.hpp"
 #include "core/string_consumer.hpp"
 #include "settings_func.h"
@@ -1349,6 +1353,53 @@ CommandCost CmdGiveMoney(DoCommandFlags flags, Money money, CompanyID dest_compa
 
 	/* Subtract money from local-company */
 	return amount;
+}
+
+/**
+ * Accumulate infrastructure rent when a vehicle traverses a foreign tile.
+ * Called from vehicle controllers after a successful tile transition.
+ * @param veh_owner Owner of the vehicle.
+ * @param tile      The tile being traversed.
+ * @param base_cost Base maintenance cost for this tile (used as rent basis).
+ */
+void AccumulateInfrastructureRent(Owner veh_owner, TileIndex tile, Money base_cost)
+{
+	if (!_settings_game.economy.infrastructure_sharing) return;
+	if (base_cost == 0) return;
+
+	Owner tile_owner = GetTileOwner(tile);
+	if (tile_owner == veh_owner) return;
+
+	Company *owner_co = Company::GetIfValid(tile_owner);
+	if (owner_co == nullptr) return;
+	if (!_settings_game.economy.infrastructure_open_sharing &&
+	    !owner_co->infrastructure_sharing.Test(veh_owner)) return;
+
+	Money rent = base_cost * _settings_game.economy.infrastructure_rent_rate / 100;
+	owner_co->infrastructure_rent_owed[veh_owner.base()] += rent;
+}
+
+/**
+ * Set which companies may use your infrastructure.
+ * @param flags     Operation to perform.
+ * @param sharing_mask Bitmask of companies that may use your infrastructure.
+ * @return The cost of this operation, or an error.
+ */
+CommandCost CmdSetInfrastructureSharing(DoCommandFlags flags, uint16_t sharing_mask)
+{
+	if (!_settings_game.economy.infrastructure_sharing) return CMD_ERROR;
+
+	if (flags.Test(DoCommandFlag::Execute)) {
+		Company *c = Company::Get(_current_company);
+		CompanyMask new_mask{};
+		for (uint i = 0; i < MAX_COMPANIES; i++) {
+			if (sharing_mask & (static_cast<uint16_t>(1) << i)) new_mask.Set(CompanyID{static_cast<uint8_t>(i)});
+		}
+		c->infrastructure_sharing = new_mask;
+		InvalidateWindowData(WC_COMPANY, _current_company);
+	}
+
+	return CommandCost();
 }
 
 /**

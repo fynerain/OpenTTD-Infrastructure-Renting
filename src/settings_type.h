@@ -612,6 +612,9 @@ struct EconomySettings {
 	uint16_t industry_cargo_scale; ///< scale cargo production of industries by this percentage.
 	uint8_t cargo_aging_rate; ///< scale the delivery time factor of cargo delivery payments by this percentage.
 	uint16_t town_min_distance; ///< minimum distance between towns.
+	bool infrastructure_sharing; ///< allow companies to share infrastructure with each other.
+	bool infrastructure_open_sharing; ///< when true, all companies automatically share with everyone (no per-company opt-in needed).
+	uint16_t infrastructure_rent_rate; ///< rent rate as percentage of maintenance cost (100 = 100%).
 };
 
 struct LinkGraphSettings {

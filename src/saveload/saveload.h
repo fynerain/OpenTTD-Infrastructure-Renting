@@ -417,6 +417,8 @@ enum SaveLoadVersion : uint16_t {
 
 	SLV_DRIVE_BACKWARDS,                    ///< 365  PR#15379 Trains can drive backwards.
 
+	SLV_INFRASTRUCTURE_SHARING,             ///< 366  Infrastructure sharing and rent system.
+
 	SL_MAX_VERSION,                         ///< Highest possible saveload version
 };
 

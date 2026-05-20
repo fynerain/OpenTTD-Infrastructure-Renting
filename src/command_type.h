@@ -344,6 +344,7 @@ enum class Commands : uint8_t {
 	RemoveSignalLong, ///< remove signals along a track (by dragging)
 
 	GiveMoney, ///< give money to another company
+	SetInfrastructureSharing, ///< set which companies may use your infrastructure
 	ChangeSetting, ///< change a setting
 	ChangeCompanySetting, ///< change a company setting
 

@@ -715,6 +715,9 @@ SettingsContainer &GetSettingsTree()
 			accounting->Add(new SettingEntry("difficulty.subsidy_duration"));
 			accounting->Add(new SettingEntry("economy.feeder_payment_share"));
 			accounting->Add(new SettingEntry("economy.infrastructure_maintenance"));
+			accounting->Add(new SettingEntry("economy.infrastructure_sharing"));
+			accounting->Add(new SettingEntry("economy.infrastructure_open_sharing"));
+			accounting->Add(new SettingEntry("economy.infrastructure_rent_rate"));
 			accounting->Add(new SettingEntry("difficulty.vehicle_costs"));
 			accounting->Add(new SettingEntry("difficulty.construction_cost"));
 			accounting->Add(new SettingEntry("economy.cargo_aging_rate"));

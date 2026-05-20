@@ -610,6 +610,12 @@ enum WindowClass : uint16_t {
 	 */
 	WC_COMPANY_INFRASTRUCTURE,
 
+	/**
+	 * Infrastructure sharing settings; %Window numbers:
+	 *   - #CompanyID = #InfrastructureSharingWidgets
+	 */
+	WC_INFRASTRUCTURE_SHARING,
+
 
 	/**
 	 * Buyout company (merger); %Window numbers:

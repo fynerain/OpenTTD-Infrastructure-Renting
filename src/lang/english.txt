@@ -1515,6 +1515,15 @@ STR_CONFIG_SETTING_DYNAMIC_ENGINES_EXISTING_VEHICLES            :Changing this s
 STR_CONFIG_SETTING_INFRASTRUCTURE_MAINTENANCE                   :Infrastructure maintenance: {STRING2}
 STR_CONFIG_SETTING_INFRASTRUCTURE_MAINTENANCE_HELPTEXT          :When enabled, infrastructure causes maintenance costs. The cost grows over-proportional with the network size, thus affecting bigger companies more than smaller ones
 
+STR_CONFIG_SETTING_INFRASTRUCTURE_SHARING                       :Infrastructure sharing: {STRING2}
+STR_CONFIG_SETTING_INFRASTRUCTURE_SHARING_HELPTEXT              :When enabled, companies may allow other companies to use their rail, road, and canal infrastructure for a monthly rent
+
+STR_CONFIG_SETTING_INFRASTRUCTURE_OPEN_SHARING                  :Open sharing (all companies share with everyone): {STRING2}
+STR_CONFIG_SETTING_INFRASTRUCTURE_OPEN_SHARING_HELPTEXT         :When enabled, all companies automatically share their infrastructure with every other company. No per-company opt-in is needed
+
+STR_CONFIG_SETTING_INFRASTRUCTURE_RENT_RATE                     :Infrastructure rent rate (%): {STRING2}
+STR_CONFIG_SETTING_INFRASTRUCTURE_RENT_RATE_HELPTEXT            :The rent rate charged per tile traversal as a percentage of the base maintenance cost. 100 means 100% of the maintenance cost
+
 STR_CONFIG_SETTING_COMPANY_STARTING_COLOUR                      :Starting company colour: {STRING2}
 STR_CONFIG_SETTING_COMPANY_STARTING_COLOUR_HELPTEXT             :Choose starting colour for the company
 
@@ -4050,6 +4059,8 @@ STR_COMPANY_VIEW_RELOCATE_HQ                                    :{BLACK}Relocate
 STR_COMPANY_VIEW_RELOCATE_HQ_TOOLTIP                            :{BLACK}Rebuild company headquarters elsewhere for 1% cost of company value. Also press Shift to show cost estimate only
 STR_COMPANY_VIEW_INFRASTRUCTURE_BUTTON                          :{BLACK}Details
 STR_COMPANY_VIEW_INFRASTRUCTURE_TOOLTIP                         :{BLACK}View detailed infrastructure counts
+STR_COMPANY_VIEW_INFRASTRUCTURE_SHARING_BUTTON                  :{BLACK}Sharing
+STR_COMPANY_VIEW_INFRASTRUCTURE_SHARING_TOOLTIP                 :{BLACK}Manage which companies may use your infrastructure
 STR_COMPANY_VIEW_GIVE_MONEY_BUTTON                              :{BLACK}Give money
 STR_COMPANY_VIEW_GIVE_MONEY_TOOLTIP                             :{BLACK}Give money to this company
 STR_COMPANY_VIEW_HOSTILE_TAKEOVER_BUTTON                        :{BLACK}Hostile takeover
@@ -4084,6 +4095,13 @@ STR_COMPANY_INFRASTRUCTURE_VIEW_STATIONS                        :{WHITE}Station 
 STR_COMPANY_INFRASTRUCTURE_VIEW_AIRPORTS                        :{WHITE}Airports
 STR_COMPANY_INFRASTRUCTURE_VIEW_TOTAL_YEAR                      :{WHITE}{CURRENCY_LONG}/year
 STR_COMPANY_INFRASTRUCTURE_VIEW_TOTAL_PERIOD                    :{WHITE}{CURRENCY_LONG}/period
+
+# Infrastructure sharing window
+STR_COMPANY_INFRASTRUCTURE_SHARING_CAPTION                      :{WHITE}Infrastructure sharing for {COMPANY}
+STR_COMPANY_INFRASTRUCTURE_SHARING_ALLOW_ALL                    :{BLACK}Allow all
+STR_COMPANY_INFRASTRUCTURE_SHARING_DENY_ALL                     :{BLACK}Deny all
+STR_COMPANY_INFRASTRUCTURE_SHARING_COMPANY_ROW                  :{COMPANY}
+STR_COMPANY_INFRASTRUCTURE_SHARING_RENT_EARNED                  :{BLACK}Rent earned this month: {CURRENCY_LONG}
 
 # Industry directory
 STR_INDUSTRY_DIRECTORY_CAPTION                                  :{WHITE}Industries ({COMMA} of {COMMA})

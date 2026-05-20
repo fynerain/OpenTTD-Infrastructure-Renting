@@ -666,6 +666,23 @@ static void CompaniesGenStatistics()
 		}
 	}
 
+	/* Process infrastructure sharing rent payments. */
+	if (_settings_game.economy.infrastructure_sharing) {
+		for (Company *c : Company::Iterate()) {
+			for (uint user_idx = 0; user_idx < MAX_COMPANIES; user_idx++) {
+				Money rent = c->infrastructure_rent_owed[user_idx];
+				if (rent == 0) continue;
+
+				CompanyID user = CompanyID(user_idx);
+				/* Deduct rent from the user company. */
+				SubtractMoneyFromCompany(user, CommandCost(ExpensesType::Property, rent));
+				/* Credit rent to the owner company (negative cost = income). */
+				SubtractMoneyFromCompany(c->index, CommandCost(ExpensesType::Property, -rent));
+				c->infrastructure_rent_owed[user_idx] = 0;
+			}
+		}
+	}
+
 	/* Only run the economic statistics and update company stats every 3rd economy month (1st of quarter). */
 	if (!HasBit(1 << 0 | 1 << 3 | 1 << 6 | 1 << 9, TimerGameEconomy::month)) return;
 

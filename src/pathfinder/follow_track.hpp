@@ -17,6 +17,8 @@
 #include "../tunnelbridge.h"
 #include "../tunnelbridge_map.h"
 #include "../depot_map.h"
+#include "../company_base.h"
+#include "../settings_func.h"
 #include "pathfinder_func.h"
 
 /**
@@ -324,10 +326,18 @@ protected:
 				this->err = EC_NO_WAY;
 				return false;
 			}
-			/* don't try to enter other company's depots */
+			/* don't try to enter other company's depots unless sharing is allowed */
 			if (GetTileOwner(this->new_tile) != this->veh_owner) {
-				this->err = EC_OWNER;
-				return false;
+				if (!_settings_game.economy.infrastructure_sharing) {
+					this->err = EC_OWNER;
+					return false;
+				}
+				const Company *owner_co = Company::GetIfValid(GetTileOwner(this->new_tile));
+				if (owner_co == nullptr || (!_settings_game.economy.infrastructure_open_sharing &&
+				    !owner_co->infrastructure_sharing.Test(this->veh_owner))) {
+					this->err = EC_OWNER;
+					return false;
+				}
 			}
 		}
 		if (IsRailTT() && IsDepotTypeTile(this->new_tile, TT())) {
@@ -338,11 +348,18 @@ protected:
 			}
 		}
 
-		/* rail transport is possible only on tiles with the same owner as vehicle */
+		/* rail transport is possible only on tiles with the same owner as vehicle, or if sharing is permitted */
 		if (IsRailTT() && GetTileOwner(this->new_tile) != this->veh_owner) {
-			/* different owner */
-			this->err = EC_NO_WAY;
-			return false;
+			if (!_settings_game.economy.infrastructure_sharing) {
+				this->err = EC_NO_WAY;
+				return false;
+			}
+			const Company *owner_co = Company::GetIfValid(GetTileOwner(this->new_tile));
+			if (owner_co == nullptr || (!_settings_game.economy.infrastructure_open_sharing &&
+			    !owner_co->infrastructure_sharing.Test(this->veh_owner))) {
+				this->err = EC_NO_WAY;
+				return false;
+			}
 		}
 
 		/* rail transport is possible only on compatible rail types */

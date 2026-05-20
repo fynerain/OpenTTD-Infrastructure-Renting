@@ -126,6 +126,9 @@ struct CompanyProperties {
 
 	EngineRenewList engine_renew_list = nullptr; ///< Engine renewals of this company.
 	CompanySettings settings{}; ///< settings specific for each company
+
+	CompanyMask infrastructure_sharing{}; ///< Which companies may use MY infrastructure.
+	std::array<Money, MAX_COMPANIES> infrastructure_rent_owed{}; ///< Rent owed TO me by each company this month.
 };
 
 struct Company : CompanyProperties, CompanyPool::PoolItem<&_company_pool> {

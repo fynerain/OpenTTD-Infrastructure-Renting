@@ -60,6 +60,7 @@
 /** Company GUI constants. */
 static void DoSelectCompanyManagerFace(Window *parent);
 static void ShowCompanyInfrastructure(CompanyID company);
+static void ShowInfrastructureSharingWindow(CompanyID company);
 
 /** List of revenues. */
 static const std::initializer_list<ExpensesType> _expenses_list_revenue = {
@@ -1898,6 +1899,9 @@ static constexpr std::initializer_list<NWidgetPart> _nested_company_widgets = {
 					NWidget(WWT_EMPTY, Colours::Invalid, WID_C_DESC_INFRASTRUCTURE_COUNTS), SetMinimalTextLines(5, 0), SetFill(1, 0),
 					NWidget(NWID_VERTICAL), SetPIPRatio(0, 0, 1),
 						NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_C_VIEW_INFRASTRUCTURE), SetStringTip(STR_COMPANY_VIEW_INFRASTRUCTURE_BUTTON, STR_COMPANY_VIEW_INFRASTRUCTURE_TOOLTIP),
+						NWidget(NWID_SELECTION, Colours::Invalid, WID_C_SELECT_INFRASTRUCTURE_SHARING),
+							NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_C_INFRASTRUCTURE_SHARING), SetStringTip(STR_COMPANY_VIEW_INFRASTRUCTURE_SHARING_BUTTON, STR_COMPANY_VIEW_INFRASTRUCTURE_SHARING_TOOLTIP),
+						EndContainer(),
 					EndContainer(),
 				EndContainer(),
 
@@ -1980,6 +1984,8 @@ struct CompanyWindow : Window
 
 			/* Enable/disable 'Relocate HQ' button. */
 			reinit |= this->GetWidget<NWidgetStacked>(WID_C_SELECT_RELOCATE)->SetDisplayedPlane((!local || c->location_of_HQ == INVALID_TILE) ? CWP_RELOCATE_HIDE : CWP_RELOCATE_SHOW);
+			/* Enable/disable 'Infrastructure sharing' button (only for local company when feature is enabled). */
+			reinit |= this->GetWidget<NWidgetStacked>(WID_C_SELECT_INFRASTRUCTURE_SHARING)->SetDisplayedPlane((!local || _local_company == COMPANY_SPECTATOR || !_settings_game.economy.infrastructure_sharing) ? SZSP_NONE : 0);
 			/* Enable/disable 'Give money' button. */
 			reinit |= this->GetWidget<NWidgetStacked>(WID_C_SELECT_GIVE_MONEY)->SetDisplayedPlane((local || _local_company == COMPANY_SPECTATOR || !_settings_game.economy.give_money) ? SZSP_NONE : 0);
 			/* Enable/disable 'Hostile Takeover' button. */
@@ -2044,6 +2050,7 @@ struct CompanyWindow : Window
 			case WID_C_BUILD_HQ:
 			case WID_C_RELOCATE_HQ:
 			case WID_C_VIEW_INFRASTRUCTURE:
+			case WID_C_INFRASTRUCTURE_SHARING:
 			case WID_C_GIVE_MONEY:
 			case WID_C_HOSTILE_TAKEOVER:
 			case WID_C_COMPANY_JOIN:
@@ -2051,6 +2058,7 @@ struct CompanyWindow : Window
 				size.width = std::max(size.width, GetStringBoundingBox(STR_COMPANY_VIEW_BUILD_HQ_BUTTON).width);
 				size.width = std::max(size.width, GetStringBoundingBox(STR_COMPANY_VIEW_RELOCATE_HQ).width);
 				size.width = std::max(size.width, GetStringBoundingBox(STR_COMPANY_VIEW_INFRASTRUCTURE_BUTTON).width);
+				size.width = std::max(size.width, GetStringBoundingBox(STR_COMPANY_VIEW_INFRASTRUCTURE_SHARING_BUTTON).width);
 				size.width = std::max(size.width, GetStringBoundingBox(STR_COMPANY_VIEW_GIVE_MONEY_BUTTON).width);
 				size.width = std::max(size.width, GetStringBoundingBox(STR_COMPANY_VIEW_HOSTILE_TAKEOVER_BUTTON).width);
 				size.width = std::max(size.width, GetStringBoundingBox(STR_COMPANY_VIEW_JOIN).width);
@@ -2231,6 +2239,10 @@ struct CompanyWindow : Window
 				ShowCompanyInfrastructure(this->window_number);
 				break;
 
+			case WID_C_INFRASTRUCTURE_SHARING:
+				ShowInfrastructureSharingWindow(this->window_number);
+				break;
+
 			case WID_C_GIVE_MONEY:
 				ShowQueryString({}, STR_COMPANY_VIEW_GIVE_MONEY_QUERY_CAPTION, 30, this, CS_NUMERAL, {});
 				this->query_widget = WID_C_GIVE_MONEY;
@@ -2332,6 +2344,145 @@ void ShowCompany(CompanyID company)
 	if (!Company::IsValidID(company)) return;
 
 	AllocateWindowDescFront<CompanyWindow>(_company_desc, company);
+}
+
+/** Infrastructure sharing window: lets the local company control which companies may use their infrastructure. */
+struct InfrastructureSharingWindow : Window {
+	InfrastructureSharingWindow(WindowDesc &desc, WindowNumber window_number) : Window(desc)
+	{
+		this->InitNested(window_number);
+		this->owner = (CompanyID)window_number;
+	}
+
+	void UpdateWidgetSize(WidgetID widget, Dimension &size, [[maybe_unused]] const Dimension &padding, [[maybe_unused]] Dimension &fill, [[maybe_unused]] Dimension &resize) override
+	{
+		if (widget == WID_IS_MATRIX) {
+			/* One row per company (excluding self). */
+			uint num = 0;
+			for (const Company *c : Company::Iterate()) {
+				if (c->index != this->owner) num++;
+			}
+			resize.height = GetCharacterHeight(FontSize::Normal) + WidgetDimensions::scaled.matrix.Vertical();
+			size.height = resize.height * std::max(1u, num);
+		}
+	}
+
+	void DrawWidget(const Rect &r, WidgetID widget) const override
+	{
+		if (widget != WID_IS_MATRIX) return;
+
+		const Company *owner_co = Company::GetIfValid(this->owner);
+		if (owner_co == nullptr) return;
+
+		int y = r.top;
+		int line_height = GetCharacterHeight(FontSize::Normal) + WidgetDimensions::scaled.matrix.Vertical();
+
+		for (const Company *c : Company::Iterate()) {
+			if (c->index == this->owner) continue;
+
+			bool allowed = owner_co->infrastructure_sharing.Test(c->index);
+			DrawSprite(allowed ? SPR_BOX_CHECKED : SPR_BOX_EMPTY, PAL_NONE, r.left + WidgetDimensions::scaled.framerect.left, y + (line_height - GetSpriteSize(SPR_BOX_EMPTY).height) / 2);
+			DrawString(r.left + WidgetDimensions::scaled.framerect.left + GetSpriteSize(SPR_BOX_EMPTY).width + WidgetDimensions::scaled.hsep_normal,
+				r.right, y + (line_height - GetCharacterHeight(FontSize::Normal)) / 2,
+				GetString(STR_COMPANY_INFRASTRUCTURE_SHARING_COMPANY_ROW, c->index));
+			y += line_height;
+		}
+	}
+
+	std::string GetWidgetString(WidgetID widget, StringID stringid) const override
+	{
+		if (widget == WID_IS_CAPTION) {
+			return GetString(STR_COMPANY_INFRASTRUCTURE_SHARING_CAPTION, this->owner);
+		}
+		if (widget == WID_IS_RENT_EARNED) {
+			const Company *owner_co = Company::GetIfValid(this->owner);
+			Money total = 0;
+			if (owner_co != nullptr) {
+				for (uint i = 0; i < MAX_COMPANIES; i++) total += owner_co->infrastructure_rent_owed[i];
+			}
+			return GetString(STR_COMPANY_INFRASTRUCTURE_SHARING_RENT_EARNED, total);
+		}
+		return this->Window::GetWidgetString(widget, stringid);
+	}
+
+	void OnClick([[maybe_unused]] Point pt, WidgetID widget, [[maybe_unused]] int click_count) override
+	{
+		if (widget == WID_IS_ALLOW_ALL || widget == WID_IS_DENY_ALL) {
+			/* Build a new mask: all active companies or none. */
+			CompanyMask new_mask{};
+			if (widget == WID_IS_ALLOW_ALL) {
+				for (const Company *c : Company::Iterate()) {
+					if (c->index != this->owner) new_mask.Set(c->index);
+				}
+			}
+			Command<Commands::SetInfrastructureSharing>::Post(new_mask.base());
+		} else if (widget == WID_IS_MATRIX) {
+			/* Determine which row was clicked. */
+			const NWidgetBase *nwid = this->GetWidget<NWidgetBase>(WID_IS_MATRIX);
+			int line_height = GetCharacterHeight(FontSize::Normal) + WidgetDimensions::scaled.matrix.Vertical();
+			int row = (pt.y - nwid->pos_y) / line_height;
+
+			int idx = 0;
+			for (const Company *c : Company::Iterate()) {
+				if (c->index == this->owner) continue;
+				if (idx == row) {
+					/* Toggle this company in the sharing mask. */
+					const Company *owner_co = Company::GetIfValid(this->owner);
+					if (owner_co == nullptr) break;
+					CompanyMask new_mask = owner_co->infrastructure_sharing;
+					if (new_mask.Test(c->index)) {
+						new_mask.Reset(c->index);
+					} else {
+						new_mask.Set(c->index);
+					}
+					Command<Commands::SetInfrastructureSharing>::Post(new_mask.base());
+					break;
+				}
+				idx++;
+			}
+		}
+	}
+
+	void OnInvalidateData([[maybe_unused]] int data = 0, [[maybe_unused]] bool gui_scope = true) override
+	{
+		if (!gui_scope) return;
+		this->SetDirty();
+	}
+};
+
+static constexpr std::initializer_list<NWidgetPart> _nested_infrastructure_sharing_widgets = {
+	NWidget(NWID_HORIZONTAL),
+		NWidget(WWT_CLOSEBOX, Colours::Grey),
+		NWidget(WWT_CAPTION, Colours::Grey, WID_IS_CAPTION),
+	EndContainer(),
+	NWidget(WWT_PANEL, Colours::Grey),
+		NWidget(NWID_VERTICAL), SetPadding(WidgetDimensions::unscaled.framerect),
+			NWidget(WWT_MATRIX, Colours::Grey, WID_IS_MATRIX), SetFill(1, 0), SetResize(1, 1), SetScrollbar(WID_IS_SCROLLBAR),
+			NWidget(WWT_TEXT, Colours::Invalid, WID_IS_RENT_EARNED), SetFill(1, 0),
+			NWidget(NWID_HORIZONTAL, NWidContainerFlag::EqualSize),
+				NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_IS_ALLOW_ALL), SetFill(1, 0), SetStringTip(STR_COMPANY_INFRASTRUCTURE_SHARING_ALLOW_ALL),
+				NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_IS_DENY_ALL), SetFill(1, 0), SetStringTip(STR_COMPANY_INFRASTRUCTURE_SHARING_DENY_ALL),
+			EndContainer(),
+		EndContainer(),
+	EndContainer(),
+	NWidget(WWT_RESIZEBOX, Colours::Grey),
+};
+
+static WindowDesc _infrastructure_sharing_desc(
+	WindowPosition::Automatic, "infrastructure_sharing", 250, 0,
+	WC_INFRASTRUCTURE_SHARING, WC_NONE,
+	{},
+	_nested_infrastructure_sharing_widgets
+);
+
+/**
+ * Open the infrastructure sharing window for a company.
+ * @param company The company to manage sharing for.
+ */
+static void ShowInfrastructureSharingWindow(CompanyID company)
+{
+	if (!Company::IsValidID(company)) return;
+	AllocateWindowDescFront<InfrastructureSharingWindow>(_infrastructure_sharing_desc, company);
 }
 
 /**
