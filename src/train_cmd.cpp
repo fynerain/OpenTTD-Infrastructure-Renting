@@ -3133,8 +3133,15 @@ static void TrainEnterStation(Train *consist, StationID station)
  */
 static inline bool CheckCompatibleRail(const Train *v, TileIndex tile, bool check_railtype)
 {
-	return IsTileOwner(tile, v->owner) &&
-			(!check_railtype || !v->IsFrontEngine() || v->compatible_railtypes.Test(GetRailType(tile)));
+	if (!IsTileOwner(tile, v->owner)) {
+		/* Allow entry if infrastructure sharing permits it */
+		if (!_settings_game.economy.infrastructure_sharing) return false;
+		if (!_settings_game.economy.infrastructure_open_sharing) {
+			const Company *owner_co = Company::GetIfValid(GetTileOwner(tile));
+			if (owner_co == nullptr || !owner_co->infrastructure_sharing.Test(v->owner)) return false;
+		}
+	}
+	return !check_railtype || !v->IsFrontEngine() || v->compatible_railtypes.Test(GetRailType(tile));
 }
 
 /** Data structure for storing engine speed changes of an acceleration type. */
