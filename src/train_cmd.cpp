@@ -3562,7 +3562,7 @@ bool TrainController(Train *v, Vehicle *nomove, bool reverse)
 					/* Accumulate infrastructure rent if traversing foreign track (front engine only). */
 					if (v->IsMovingFront()) {
 						RailType rt = GetTileRailType(gp.new_tile);
-						AccumulateInfrastructureRent(v->owner, gp.new_tile, RailMaintenanceCost(rt, 1, 1));
+						AccumulateInfrastructureRent(v, gp.new_tile, RailMaintenanceCost(rt, 1, 1));
 					}
 
 					if (GetTileRailType(gp.new_tile) != GetTileRailType(gp.old_tile)) {

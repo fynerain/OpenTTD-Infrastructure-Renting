@@ -1358,15 +1358,16 @@ CommandCost CmdGiveMoney(DoCommandFlags flags, Money money, CompanyID dest_compa
 /**
  * Accumulate infrastructure rent when a vehicle traverses a foreign tile.
  * Called from vehicle controllers after a successful tile transition.
- * @param veh_owner Owner of the vehicle.
+ * @param v         Front vehicle traversing the tile.
  * @param tile      The tile being traversed.
  * @param base_cost Base maintenance cost for this tile (used as rent basis).
  */
-void AccumulateInfrastructureRent(Owner veh_owner, TileIndex tile, Money base_cost)
+void AccumulateInfrastructureRent(Vehicle *v, TileIndex tile, Money base_cost)
 {
 	if (!_settings_game.economy.infrastructure_sharing) return;
 	if (base_cost == 0) return;
 
+	Owner veh_owner = v->owner;
 	Owner tile_owner = GetTileOwner(tile);
 	if (tile_owner == veh_owner) return;
 
@@ -1377,6 +1378,8 @@ void AccumulateInfrastructureRent(Owner veh_owner, TileIndex tile, Money base_co
 
 	Money rent = base_cost * _settings_game.economy.infrastructure_rent_rate / 100;
 	owner_co->infrastructure_rent_owed[veh_owner.base()] += rent;
+	v->profit_this_year -= rent << 8;
+	v->infrastructure_rent_this_year += rent;
 }
 
 /**

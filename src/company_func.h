@@ -33,7 +33,8 @@ void SubtractMoneyFromCompanyFract(CompanyID company, const CommandCost &cost);
 CommandCost CheckOwnership(Owner owner, TileIndex tile = {});
 CommandCost CheckTileOwnership(TileIndex tile);
 
-void AccumulateInfrastructureRent(Owner veh_owner, TileIndex tile, Money base_cost);
+struct Vehicle;
+void AccumulateInfrastructureRent(Vehicle *v, TileIndex tile, Money base_cost);
 
 extern CompanyID _local_company;
 extern CompanyID _current_company;

@@ -234,6 +234,8 @@ public:
 
 	Money profit_this_year = 0; ///< Profit this year << 8, low 8 bits are fract
 	Money profit_last_year = 0; ///< Profit last year << 8, low 8 bits are fract
+	Money infrastructure_rent_this_year = 0; ///< Infrastructure rent paid this year (display units, not shifted)
+	Money infrastructure_rent_last_year = 0; ///< Infrastructure rent paid last year (display units, not shifted)
 	Money value = 0; ///< Value of the vehicle
 
 	CargoPayment *cargo_payment = nullptr; ///< The cargo payment we're currently in

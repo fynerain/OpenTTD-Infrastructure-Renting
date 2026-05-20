@@ -3072,6 +3072,8 @@ static const IntervalTimer<TimerGameEconomy> _economy_vehicles_yearly({TimerGame
 
 			v->profit_last_year = v->profit_this_year;
 			v->profit_this_year = 0;
+			v->infrastructure_rent_last_year = v->infrastructure_rent_this_year;
+			v->infrastructure_rent_this_year = 0;
 			SetWindowDirty(WC_VEHICLE_DETAILS, v->index);
 		}
 	}

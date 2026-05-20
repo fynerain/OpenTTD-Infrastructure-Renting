@@ -791,7 +791,7 @@ static void ShipController(Ship *v)
 					v->state = TrackToTrackBits(track);
 
 					/* Accumulate infrastructure rent if traversing a foreign canal tile. */
-					AccumulateInfrastructureRent(v->owner, gp.new_tile, CanalMaintenanceCost(1));
+					AccumulateInfrastructureRent(v, gp.new_tile, CanalMaintenanceCost(1));
 
 					/* Update ship cache when the water class changes. Aqueducts are always canals. */
 					if (GetEffectiveWaterClass(gp.old_tile) != GetEffectiveWaterClass(gp.new_tile)) v->UpdateCache();

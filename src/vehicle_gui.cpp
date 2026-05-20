@@ -2503,7 +2503,8 @@ struct VehicleDetailsWindow : Window {
 		switch (widget) {
 			case WID_VD_TOP_DETAILS: {
 				Dimension dim = { 0, 0 };
-				size.height = 4 * GetCharacterHeight(FontSize::Normal) + padding.height;
+				const uint detail_lines = _settings_game.economy.infrastructure_sharing ? 5 : 4;
+				size.height = detail_lines * GetCharacterHeight(FontSize::Normal) + padding.height;
 
 				uint64_t max_value = GetParamMaxValue(INT16_MAX);
 				dim = maxdim(dim, GetStringBoundingBox(GetString(STR_VEHICLE_INFO_MAX_SPEED, max_value)));
@@ -2513,6 +2514,7 @@ struct VehicleDetailsWindow : Window {
 				dim = maxdim(dim, GetStringBoundingBox(GetString(STR_VEHICLE_INFO_PROFIT_THIS_PERIOD_LAST_PERIOD_MIN_PERFORMANCE, max_value, max_value, max_value)));
 				dim = maxdim(dim, GetStringBoundingBox(GetString(STR_VEHICLE_INFO_RELIABILITY_BREAKDOWNS, max_value, max_value, max_value)));
 				dim = maxdim(dim, GetStringBoundingBox(GetString(TimerGameEconomy::UsingWallclockUnits() ? STR_VEHICLE_INFO_AGE_RUNNING_COST_PERIOD : STR_VEHICLE_INFO_AGE_RUNNING_COST_YR, STR_VEHICLE_INFO_AGE, max_value, max_value, max_value)));
+				dim = maxdim(dim, GetStringBoundingBox(GetString(STR_VEHICLE_INFO_INFRASTRUCTURE_RENT_THIS_YEAR_LAST_YEAR, max_value, max_value)));
 				size.width = dim.width + padding.width;
 				break;
 			}
@@ -2668,6 +2670,14 @@ struct VehicleDetailsWindow : Window {
 							v->GetDisplayProfitLastYear()));
 				}
 				tr.top += GetCharacterHeight(FontSize::Normal);
+
+				/* Draw infrastructure rent (only when sharing is enabled) */
+				if (_settings_game.economy.infrastructure_sharing) {
+					DrawString(tr, GetString(STR_VEHICLE_INFO_INFRASTRUCTURE_RENT_THIS_YEAR_LAST_YEAR,
+						v->infrastructure_rent_this_year,
+						v->infrastructure_rent_last_year));
+					tr.top += GetCharacterHeight(FontSize::Normal);
+				}
 
 				/* Draw breakdown & reliability */
 				DrawString(tr, GetString(STR_VEHICLE_INFO_RELIABILITY_BREAKDOWNS, ToPercent16(v->reliability), ToPercent16(v->GetEngine()->reliability), v->breakdowns_since_last_service));

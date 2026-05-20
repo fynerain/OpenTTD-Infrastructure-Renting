@@ -1349,7 +1349,7 @@ again:
 			/* Accumulate infrastructure rent if traversing foreign road tile (front engine only). */
 			if (v->IsFrontEngine()) {
 				RoadType rt = GetRoadType(tile, rtt);
-				if (rt != INVALID_ROADTYPE) AccumulateInfrastructureRent(v->owner, tile, RoadMaintenanceCost(rt, 1, 1));
+				if (rt != INVALID_ROADTYPE) AccumulateInfrastructureRent(v, tile, RoadMaintenanceCost(rt, 1, 1));
 			}
 
 			if (GetRoadType(old_tile, rtt) != GetRoadType(tile, rtt)) {
